@@ -19,12 +19,14 @@ func DeleteResource(clientset kubernetes.Interface, resource models.Resource) er
 		err = clientset.CoreV1().Secrets(resource.Namespace).Delete(context.TODO(), resource.Name, v1.DeleteOptions{})
 	case "Service":
 		err = clientset.CoreV1().Services(resource.Namespace).Delete(context.TODO(), resource.Name, v1.DeleteOptions{})
+	case "Pod":
+		err = clientset.CoreV1().Pods(resource.Namespace).Delete(context.TODO(), resource.Name, v1.DeleteOptions{})
 	case "ReplicaSet":
 		err = clientset.AppsV1().ReplicaSets(resource.Namespace).Delete(context.TODO(), resource.Name, v1.DeleteOptions{})
 	case "Job":
 		err = clientset.BatchV1().Jobs(resource.Namespace).Delete(context.TODO(), resource.Name, v1.DeleteOptions{})
 	case "PersistentVolumeClaim":
-		err = clientset.CoreV1().PersistentVolumeClaims(resource.Namespace).Delete(context.TODO(), resource.Name, v1.DeleteOptions{})
+		return fmt.Errorf("persistent volume claim deletion is disabled: review storage ownership and delete PVCs through the managing Helm or Argo CD workflow")
 	default:
 		return fmt.Errorf("unknown resource kind: %s", resource.Kind)
 	}

@@ -1,7 +1,6 @@
 package branding
 
 import (
-	"bytes"
 	"io"
 	"os"
 	"strings"
@@ -53,20 +52,28 @@ func TestGetBrandInfo(t *testing.T) {
 }
 
 func TestDisplayBanner(t *testing.T) {
-	// Capture stdout
 	oldStdout := os.Stdout
-	r, w, _ := os.Pipe()
+	r, w, err := os.Pipe()
+	if err != nil {
+		t.Fatalf("failed to create stdout pipe: %v", err)
+	}
 	os.Stdout = w
 
 	DisplayBanner()
 
-	w.Close()
 	os.Stdout = oldStdout
+	if err := w.Close(); err != nil {
+		t.Fatalf("failed to close stdout writer: %v", err)
+	}
 
-	// Read the output
-	var buf bytes.Buffer
-	io.Copy(&buf, r)
-	output := buf.String()
+	outputBytes, err := io.ReadAll(r)
+	if err != nil {
+		t.Fatalf("failed to read banner output: %v", err)
+	}
+	if err := r.Close(); err != nil {
+		t.Fatalf("failed to close stdout reader: %v", err)
+	}
+	output := string(outputBytes)
 
 	// Verify output contains banner components
 	if !strings.Contains(output, "_") {
