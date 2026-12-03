@@ -35,7 +35,7 @@ jobs:
       - name: Test
         run: go test -race -v ./...
       - name: Lint
-        uses: golangci/golangci-lint-action@v6
+        uses: golangci/golangci-lint-action@v7
         with:
           version: v2.5.0
       - name: Set up Docker Buildx
