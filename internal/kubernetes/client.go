@@ -32,9 +32,10 @@ func NewClient() (Client, error) {
 			loadingRules,
 			&clientcmd.ConfigOverrides{},
 		).ClientConfig()
-		if err == nil {
-			return newClient(config)
+		if err != nil {
+			return nil, fmt.Errorf("failed to load explicit KUBECONFIG %q: %w", kubeConfigPath, err)
 		}
+		return newClient(config)
 	}
 
 	loadingRules := clientcmd.NewDefaultClientConfigLoadingRules()
