@@ -3,9 +3,9 @@ package kubernetes
 import (
 	"fmt"
 	"os"
-	"path/filepath"
 
 	"k8s.io/client-go/kubernetes"
+	"k8s.io/client-go/rest"
 	"k8s.io/client-go/tools/clientcmd"
 )
 
@@ -22,20 +22,39 @@ func (c *client) Clientset() kubernetes.Interface {
 }
 
 func NewClient() (Client, error) {
-	config, err := clientcmd.BuildConfigFromFlags("", "")
-	if err != nil {
-		// Fallback to local kubeconfig if in-cluster config fails
-		userHomeDir, homeErr := os.UserHomeDir()
-		if homeErr != nil {
-			return nil, fmt.Errorf("failed to get in-cluster config and user home directory: %v, %v", err, homeErr)
-		}
-		kubeConfigPath := filepath.Join(userHomeDir, ".kube", "config")
-		config, err = clientcmd.BuildConfigFromFlags("", kubeConfigPath)
-		if err != nil {
-			return nil, err
+	var config *rest.Config
+	var err error
+
+	if kubeConfigPath := os.Getenv("KUBECONFIG"); kubeConfigPath != "" {
+		loadingRules := clientcmd.NewDefaultClientConfigLoadingRules()
+		loadingRules.ExplicitPath = kubeConfigPath
+		config, err = clientcmd.NewNonInteractiveDeferredLoadingClientConfig(
+			loadingRules,
+			&clientcmd.ConfigOverrides{},
+		).ClientConfig()
+		if err == nil {
+			return newClient(config)
 		}
 	}
 
+	loadingRules := clientcmd.NewDefaultClientConfigLoadingRules()
+	config, err = clientcmd.NewNonInteractiveDeferredLoadingClientConfig(
+		loadingRules,
+		&clientcmd.ConfigOverrides{},
+	).ClientConfig()
+	if err == nil {
+		return newClient(config)
+	}
+
+	config, err = rest.InClusterConfig()
+	if err != nil {
+		return nil, fmt.Errorf("failed to load Kubernetes configuration: %w", err)
+	}
+
+	return newClient(config)
+}
+
+func newClient(config *rest.Config) (Client, error) {
 	clientset, err := kubernetes.NewForConfig(config)
 	if err != nil {
 		return nil, err

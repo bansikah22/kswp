@@ -47,7 +47,7 @@ func DisplayBanner() {
 	fmt.Println(style.Render(banner))
 
 	// Print version and tagline
-	fmt.Println("  " + versionStyle.Render(fmt.Sprintf("v%s", Version)))
+	fmt.Println("  " + versionStyle.Render(GetVersionString()))
 	fmt.Println("  " + taglineStyle.Render(Tagline))
 	fmt.Println()
 }
