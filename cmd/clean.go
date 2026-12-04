@@ -84,10 +84,12 @@ var cleanCmd = &cobra.Command{
 			}
 		}
 
-		// If no specific resource type is requested, and --ttl is not used, default to all.
+		// Require an explicit resource type or --ttl. Defaulting to all makes
+		// accidental cluster-wide cleanup too easy.
 		if !getFlag("ttl") && !shouldScanUnused {
-			all = true
-			shouldScanUnused = true
+			fmt.Println("Cleanup requires an explicit resource type or --ttl")
+			fmt.Println("Examples: kswp clean --pods --dry-run, kswp clean --ttl --dry-run")
+			return
 		}
 
 		if shouldScanUnused {
