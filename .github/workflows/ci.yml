@@ -47,3 +47,8 @@ jobs:
           push: false
           load: false
           tags: kswp:ci
+      - name: Check GoReleaser config
+        uses: goreleaser/goreleaser-action@v6
+        with:
+          version: "~> v2"
+          args: check
