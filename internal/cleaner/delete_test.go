@@ -10,7 +10,7 @@ import (
 )
 
 func TestDeleteResourceRejectsPersistentVolumeClaim(t *testing.T) {
-	client := k8sfake.NewSimpleClientset()
+	client := k8sfake.NewClientset()
 	resource := models.Resource{
 		Kind:      "PersistentVolumeClaim",
 		Namespace: "xs2a-dev",
@@ -32,7 +32,7 @@ func TestDeleteResourceDeletesPod(t *testing.T) {
 		Name:      "completed-job-pod",
 		Namespace: "test",
 	}}
-	client := k8sfake.NewSimpleClientset(pod)
+	client := k8sfake.NewClientset(pod)
 	resource := models.Resource{
 		Kind:      "Pod",
 		Namespace: "test",
@@ -49,7 +49,7 @@ func TestDeleteResourceDeletesPod(t *testing.T) {
 }
 
 func TestDeleteResourceRejectsUnknownKind(t *testing.T) {
-	client := k8sfake.NewSimpleClientset()
+	client := k8sfake.NewClientset()
 	resource := models.Resource{
 		Kind:      "CustomResource",
 		Namespace: "example",
