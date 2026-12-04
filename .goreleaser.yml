@@ -13,6 +13,8 @@ builds:
     goarch:
       - amd64
       - arm64
+    ldflags:
+      - -s -w -X github.com/bansikah22/kswp/internal/branding.Version={{ .Version }}
 archives:
   - format_overrides:
       - goos: windows

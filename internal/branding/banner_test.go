@@ -89,6 +89,16 @@ func TestDisplayBanner(t *testing.T) {
 	}
 }
 
+func TestGetVersionStringDoesNotDoublePrefix(t *testing.T) {
+	original := Version
+	Version = "v0.2.2"
+	t.Cleanup(func() { Version = original })
+
+	if got := GetVersionString(); got != "v0.2.2" {
+		t.Fatalf("unexpected normalized version: %s", got)
+	}
+}
+
 func TestVersionConstant(t *testing.T) {
 	if Version == "" {
 		t.Error("Version constant should not be empty")

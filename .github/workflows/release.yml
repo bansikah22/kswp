@@ -54,4 +54,6 @@ jobs:
           push: true
           provenance: true
           sbom: true
+          build-args: |
+            VERSION=${{ github.ref_name }}
           tags: bansikah/kswp:latest,bansikah/kswp:${{ github.ref_name }}

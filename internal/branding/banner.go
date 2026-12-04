@@ -7,9 +7,12 @@ import (
 	"github.com/charmbracelet/lipgloss"
 )
 
-const (
-	// Version represents the application version
+var (
+	// Version represents the application version and is overridden at build time.
 	Version = "0.1.0"
+)
+
+const (
 	// Tagline is the application tagline
 	Tagline = "Kubernetes Cluster Hygiene Tool"
 )
@@ -44,7 +47,7 @@ func DisplayBanner() {
 	fmt.Println(style.Render(banner))
 
 	// Print version and tagline
-	fmt.Println("  " + versionStyle.Render(fmt.Sprintf("v%s", Version)))
+	fmt.Println("  " + versionStyle.Render(GetVersionString()))
 	fmt.Println("  " + taglineStyle.Render(Tagline))
 	fmt.Println()
 }
@@ -65,7 +68,7 @@ func GetBannerString() string {
 
 // GetVersionString returns the version information
 func GetVersionString() string {
-	return fmt.Sprintf("v%s", Version)
+	return fmt.Sprintf("v%s", strings.TrimPrefix(Version, "v"))
 }
 
 // GetBrandInfo returns text info about the application branding
